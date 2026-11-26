@@ -1,9 +1,12 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { SWRConfig } from "swr";
+import { registerSW } from "virtual:pwa-register";
 import App from "./App.tsx";
 import { appSWRConfig } from "./swrConfig";
 import "./index.css";
+
+registerSW({ immediate: true });
 
 // Initialize theme before React renders to prevent flash
 function initTheme() {

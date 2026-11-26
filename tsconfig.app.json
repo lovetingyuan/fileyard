@@ -6,7 +6,7 @@
     "lib": ["ES2020", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "skipLibCheck": true,
-    "types": ["vite/client", "unplugin-icons/types/react"],
+    "types": ["vite/client", "unplugin-icons/types/react", "vite-plugin-pwa/vanillajs"],
     /* Bundler mode */
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,

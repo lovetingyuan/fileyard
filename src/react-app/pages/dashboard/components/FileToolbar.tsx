@@ -1,4 +1,4 @@
-import { useImperativeHandle, useRef, type Ref } from "react";
+import { useImperativeHandle, useRef, useState, type Ref } from "react";
 import MdiChevronDown from "~icons/mdi/chevron-down";
 import MdiClipboardFileOutline from "~icons/mdi/clipboard-file-outline";
 import MdiClose from "~icons/mdi/close";
@@ -28,22 +28,22 @@ import { BatchSelectionToolbar } from "./BatchSelectionToolbar";
 import { FileBreadcrumbs } from "./FileBreadcrumbs";
 import { FileSortMenu } from "./FileSortMenu";
 
-function LayoutToggleButton() {
+function LayoutToggleButton({ className }: { className?: string }) {
   const { dashboardLayoutMode } = useAppStore();
   const isGridLayout = dashboardLayoutMode === "grid";
   const ToggleIcon = isGridLayout ? MdiViewList : MdiViewGrid;
   const tooltip = isGridLayout ? "切换到表格布局" : "切换到网格布局";
 
   return (
-    <div className="tooltip" data-tip={tooltip}>
+    <div className={cn("tooltip", className)} data-tip={tooltip}>
       <button
         type="button"
-        className="btn btn-ghost btn-square btn-sm"
+        className="btn btn-ghost btn-square btn-xs sm:btn-sm"
         aria-label={tooltip}
         aria-pressed={isGridLayout}
         onClick={toggleDashboardLayoutMode}
       >
-        <ToggleIcon className="h-5 w-5" />
+        <ToggleIcon className="h-4 w-4 sm:h-5 sm:w-5" />
       </button>
     </div>
   );
@@ -78,9 +78,12 @@ export function FileToolbar({
     savingTextFile,
     selectedDashboardTargets,
   } = useAppStore();
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
   const isBatchSelectionActive = selectedDashboardTargets.length > 0;
   const isCurrentPathUnavailable = isCurrentPathMissing || isCurrentPathLocked;
   const isSearchExpanded = searchInputValue.length > 0;
+  const isSearchActive = isSearchFocused || isSearchExpanded;
+  const hiddenWhileSearching = isSearchActive ? "hidden" : undefined;
   const isFileMutationDisabled = Boolean(renamingPath || movingPath);
   const { clipboardUploadDialog, openClipboardUploadDialog } = useClipboardUploadDialog({
     isFileMutationDisabled,
@@ -103,9 +106,7 @@ export function FileToolbar({
   };
 
   const focusSearchInput = () => {
-    requestAnimationFrame(() => {
-      searchInputRef.current?.focus();
-    });
+    searchInputRef.current?.focus();
   };
 
   useImperativeHandle(
@@ -120,9 +121,14 @@ export function FileToolbar({
     [],
   );
 
-  const clearSearchInput = () => {
-    setDashboardSearchInput("");
-    focusSearchInput();
+  const closeOrClearSearchInput = () => {
+    if (isSearchExpanded) {
+      setDashboardSearchInput("");
+      searchInputRef.current?.focus();
+      return;
+    }
+
+    searchInputRef.current?.blur();
   };
 
   return (
@@ -153,17 +159,22 @@ export function FileToolbar({
       {!isCurrentPathUnavailable && isBatchSelectionActive ? <BatchSelectionToolbar /> : null}
 
       {!isCurrentPathUnavailable && !isBatchSelectionActive ? (
-        <div className="ml-auto flex w-max max-w-full min-w-0 flex-wrap items-center justify-end gap-3 sm:gap-4">
+        <div
+          className={cn(
+            "ml-auto flex max-w-full min-w-0 flex-wrap items-center justify-end gap-x-1 gap-y-2 sm:gap-4",
+            isSearchActive ? "basis-64 grow-[999]" : "w-max",
+          )}
+        >
           <Dropdown
-            containerClassName="shrink-0"
+            containerClassName={cn("shrink-0", hiddenWhileSearching)}
             trigger={
               <>
-                <MdiFileUpload className="h-4 w-4" />
+                <MdiFileUpload className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 上传
-                <MdiChevronDown className="h-4 w-4 opacity-70" />
+                <MdiChevronDown className="h-3.5 w-3.5 opacity-70 sm:h-4 sm:w-4" />
               </>
             }
-            triggerClassName="btn btn-primary btn-sm px-3"
+            triggerClassName="btn btn-primary btn-sm h-7 gap-0.5 px-1.5 sm:h-8 sm:gap-1.5 sm:px-3"
             triggerAriaLabel="上传"
             disabled={isFileMutationDisabled}
             placement="bottom-end"
@@ -213,15 +224,15 @@ export function FileToolbar({
             </li>
           </Dropdown>
           <Dropdown
-            containerClassName="shrink-0"
+            containerClassName={cn("shrink-0", hiddenWhileSearching)}
             trigger={
               <>
-                <MdiFilePlus className="h-4 w-4" />
+                <MdiFilePlus className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 新建
-                <MdiChevronDown className="h-4 w-4 opacity-70" />
+                <MdiChevronDown className="h-3.5 w-3.5 opacity-70 sm:h-4 sm:w-4" />
               </>
             }
-            triggerClassName="btn btn-accent btn-sm px-3"
+            triggerClassName="btn btn-accent btn-sm h-7 gap-0.5 px-1.5 sm:h-8 sm:gap-1.5 sm:px-3"
             triggerAriaLabel="新建"
             disabled={isFileMutationDisabled}
             placement="bottom-end"
@@ -256,14 +267,12 @@ export function FileToolbar({
               </button>
             </li>
           </Dropdown>
-          <LayoutToggleButton />
-          <FileSortMenu />
+          <LayoutToggleButton className={hiddenWhileSearching} />
+          <FileSortMenu className={hiddenWhileSearching} />
           <div
             className={cn(
-              "group/search relative h-8 max-w-full min-w-0 shrink-0 transition-[width] duration-200 ease-in-out focus-within:order-last focus-within:basis-full focus-within:w-full sm:focus-within:order-0 sm:focus-within:basis-auto sm:focus-within:w-52",
-              isSearchExpanded
-                ? "order-last basis-full w-full sm:order-0 sm:basis-auto sm:w-52"
-                : "basis-8 w-8",
+              "group/search relative max-w-full min-w-0 shrink-0 sm:h-8",
+              isSearchActive ? "h-8 w-full" : "h-6 w-6 sm:w-8",
             )}
           >
             <div className="absolute inset-0 overflow-hidden rounded-field">
@@ -271,14 +280,16 @@ export function FileToolbar({
                 ref={searchInputRef}
                 type="text"
                 className={cn(
-                  "placeholder:text-[12px] input input-sm absolute top-0 right-0 h-8 w-full min-w-0 transition-opacity duration-150 ease-in-out sm:w-52 group-focus-within/search:border-base-300 group-focus-within/search:bg-base-100 group-focus-within/search:opacity-100 group-focus-within/search:outline-none",
-                  isSearchExpanded
-                    ? "border-base-300 bg-base-100 pr-9 opacity-100"
-                    : "border-transparent bg-transparent pr-9 opacity-0",
+                  "placeholder:text-[12px] input input-sm absolute top-0 right-0 h-8 w-full min-w-0 pr-9",
+                  isSearchActive
+                    ? "border-base-300 bg-base-100 opacity-100 outline-none"
+                    : "border-transparent bg-transparent opacity-0",
                 )}
                 placeholder="Search current folder"
                 value={searchInputValue}
                 aria-label="搜索当前文件夹"
+                onFocus={() => setIsSearchFocused(true)}
+                onBlur={() => setIsSearchFocused(false)}
                 onChange={(event) => setDashboardSearchInput(event.target.value)}
                 onKeyDown={(event) => {
                   if (event.key === "Escape") {
@@ -289,44 +300,47 @@ export function FileToolbar({
               />
             </div>
             <div className="pointer-events-none absolute inset-0 rounded-field transition-shadow duration-150 ease-in-out group-focus-within/search:ring-2 group-focus-within/search:ring-base-content/15" />
-            <div className="tooltip absolute inset-y-0 right-0 z-10" data-tip="Search">
+            <div
+              className={cn("tooltip absolute inset-y-0 right-0 z-10", isSearchActive && "hidden")}
+              data-tip="Search"
+            >
               <button
                 type="button"
-                className={cn(
-                  "btn btn-ghost btn-square btn-sm h-8 w-8 transition-opacity duration-150 ease-in-out group-focus-within/search:pointer-events-none group-focus-within/search:opacity-0",
-                  isSearchExpanded && "pointer-events-none opacity-0",
-                )}
+                className="btn btn-ghost btn-square btn-xs h-6 w-6 sm:btn-sm sm:h-8 sm:w-8"
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={focusSearchInput}
                 aria-label="搜索文件"
               >
-                <MdiMagnify className="w-5 h-5" />
+                <MdiMagnify className="h-4 w-4 sm:h-5 sm:w-5" />
               </button>
             </div>
-            {isSearchExpanded && (
+            {isSearchActive && (
               <button
                 type="button"
                 className="btn btn-ghost btn-square btn-xs absolute inset-y-0 right-1 z-10 my-auto h-6 min-h-6 w-6 text-base-content/50 hover:text-base-content"
                 onMouseDown={(event) => event.preventDefault()}
-                onClick={clearSearchInput}
-                aria-label="清空搜索"
+                onClick={closeOrClearSearchInput}
+                aria-label={isSearchExpanded ? "清空搜索" : "关闭搜索"}
               >
                 <MdiClose className="h-4 w-4" />
               </button>
             )}
           </div>
-          <div className="tooltip shrink-0" data-tip="Refresh">
+          <div className={cn("tooltip shrink-0", hiddenWhileSearching)} data-tip="Refresh">
             <button
               type="button"
-              className="btn btn-ghost btn-square btn-sm"
+              className="btn btn-ghost btn-square btn-xs sm:btn-sm"
               disabled={isRefreshing}
               onClick={() => void refresh()}
               aria-label="刷新文件列表"
             >
               {isRefreshing ? (
-                <span className="loading loading-spinner" aria-hidden="true" />
+                <span
+                  className="loading loading-spinner loading-xs sm:loading-sm"
+                  aria-hidden="true"
+                />
               ) : (
-                <MdiRefresh className="w-5 h-5" />
+                <MdiRefresh className="h-4 w-4 sm:h-5 sm:w-5" />
               )}
             </button>
           </div>

@@ -87,7 +87,19 @@ app.route("/", fileRoutes);
 app.route("/", shareRoutes);
 app.route("/", topBannerRoutes);
 app.all("/api/*", (c) => jsonError(c, "Not found", 404));
-app.all("*", async (c) => c.env.ASSETS.fetch(c.req.raw));
+app.all("*", async (c) => {
+  const response = await c.env.ASSETS.fetch(c.req.raw);
+  if (c.req.path === "/sw.js" || c.req.path === "/manifest.webmanifest") {
+    const headers = new Headers(response.headers);
+    headers.set("Cache-Control", "no-cache");
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
+  }
+  return response;
+});
 
 const worker = {
   fetch(request, env, ctx) {

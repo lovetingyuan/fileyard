@@ -14,7 +14,7 @@ const SORT_OPTIONS: Array<{ key: SortKey; label: string }> = [
   { key: "extension", label: "按后缀排序" },
 ];
 
-export function FileSortMenu() {
+export function FileSortMenu({ className }: { className?: string }) {
   const { dashboardSortKey, dashboardSortOrder } = useAppStore();
   const ActiveSortIcon = dashboardSortOrder === "asc" ? MdiArrowUp : MdiArrowDown;
   const activeSortLabel =
@@ -23,10 +23,10 @@ export function FileSortMenu() {
 
   return (
     <Dropdown
-      containerClassName="tooltip"
+      containerClassName={cn("tooltip", className)}
       containerProps={{ "data-tip": `当前排序：${activeSortLabel}（${sortOrderLabel}）` }}
-      trigger={<MdiSwapVertical className="h-5 w-5" />}
-      triggerClassName="btn btn-ghost btn-square btn-sm"
+      trigger={<MdiSwapVertical className="h-4 w-4 sm:h-5 sm:w-5" />}
+      triggerClassName="btn btn-ghost btn-square btn-xs sm:btn-sm"
       triggerAriaLabel="排序方式"
       placement="bottom-end"
       contentClassName="menu menu-md bg-base-200 rounded-box z-20 mt-1 w-40 border border-base-300/60 p-2 shadow-lg space-y-1"
