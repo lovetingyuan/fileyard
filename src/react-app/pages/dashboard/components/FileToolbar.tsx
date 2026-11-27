@@ -272,7 +272,7 @@ export function FileToolbar({
           <div
             className={cn(
               "group/search relative max-w-full min-w-0 shrink-0 sm:h-8",
-              isSearchActive ? "h-8 w-full" : "h-6 w-6 sm:w-8",
+              isSearchActive ? "h-8 w-full max-w-sm" : "h-6 w-6 sm:w-8",
             )}
           >
             <div className="absolute inset-0 overflow-hidden rounded-field">
