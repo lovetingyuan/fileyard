@@ -2,7 +2,7 @@
 
 Fileyard 是一个轻量的个人文件管理与分享应用，用于上传、浏览、预览、下载和分享文件。
 
-地址：[https://fileyard.tingyuan.in](https://fileyard.tingyuan.in)
+地址：[https://fileyard.tingyuan.nz](https://fileyard.tingyuan.nz)
 
 ## 功能
 

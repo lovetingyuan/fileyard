@@ -239,7 +239,7 @@ Add the following to your configuration file in your kv_namespaces array:
 
 - [ ] **Step 3: 验证发件域名（可选但推荐）**
 
-如果 `wrangler.jsonc` 中 `SENDER_EMAIL` 使用了自定义域名（如 `fileyard@tingyuan.in`），需要在 Resend 中验证该域名。
+如果 `wrangler.jsonc` 中 `SENDER_EMAIL` 使用了自定义域名（如 `fileyard@tingyuan.nz`），需要在 Resend 中验证该域名。
 
 进入 "Domains" → "Add Domain"，按照指引添加 DNS 记录。
 
@@ -335,7 +335,7 @@ SHARE_LINK_SECRET
 "vars": {
   "APP_URL": "https://fileyard.你的账号名.workers.dev",
   "MAX_UPLOAD_BYTES": "104857600",
-  "SENDER_EMAIL": "Fileyard <fileyard@tingyuan.in>",
+  "SENDER_EMAIL": "Fileyard <fileyard@tingyuan.nz>",
 },
 ```
 

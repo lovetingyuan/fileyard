@@ -8,6 +8,12 @@
   "main": "./src/worker/index.ts",
   "compatibility_date": "2026-06-03",
   "compatibility_flags": ["nodejs_compat"],
+  "routes": [
+    {
+      "pattern": "fileyard.tingyuan.nz",
+      "custom_domain": true,
+    },
+  ],
   "observability": {
     "enabled": true,
     "head_sampling_rate": 1,
@@ -20,7 +26,7 @@
     // When empty, auth and share links fall back to the incoming request origin.
     "APP_URL": "",
     "MAX_UPLOAD_BYTES": "1073741824",
-    "SENDER_EMAIL": "Fileyard <fileyard@tingyuan.in>",
+    "SENDER_EMAIL": "Fileyard <fileyard@tingyuan.nz>",
   },
   "kv_namespaces": [
     {
